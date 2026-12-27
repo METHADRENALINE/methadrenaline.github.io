@@ -147,7 +147,7 @@ h2,
     transform 0.23s ease,
     color 0.18s ease;
 }
-:root[data-hover] .tool:enabled:hover svg {
+:root[data-hover] .tool:not(#language):enabled:hover svg {
   transform: var(--motion-plane) scale(1.07);
 }
 .meta {
@@ -311,7 +311,7 @@ h2,
   color: #bbb;
   border-radius: 4px;
 }
-:root[data-hover] .tool:enabled:hover,
+:root[data-hover] .tool:not(#language):enabled:hover,
 .tool[aria-expanded='true'] {
   background: #303030;
   color: var(--accent);
