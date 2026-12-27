@@ -12,7 +12,7 @@ import {
   updateAccess,
   translateMap,
 } from './map';
-import { deadmanStatus, deconStatus } from '../lib/zones';
+import { autoWarheadRemaining, deconStatus } from '../lib/zones';
 import { events, focusLog, resetLog, translateLog } from './events';
 import { personnel } from './personnel';
 import { showProfile } from './profile';
@@ -39,7 +39,7 @@ const legend = get('legend'),
   notice = get('notice'),
   systems = get('systems'),
   decon = get('decontamination'),
-  deadman = get('deadman'),
+  autoWarhead = get('auto-warhead'),
   alarm = get('warhead');
 const input = document.querySelector<HTMLInputElement>('#searchbar input')!;
 let rooms = new Map<number, Room>(),
@@ -152,25 +152,15 @@ function indicators(frame: Packet, force = false) {
         frame.decontaminationRemaining <= 60,
     );
     setText(decon.querySelector('span:last-child')!, deconStatus(frame));
-    const phase = frame.deadman ?? 'unknown';
-    const value = deadman.querySelector('span:last-child')!;
-    if (force || deadman.dataset.status !== phase) {
-      deadman.dataset.status = phase;
-      if (phase === 'paused') {
-        deadman.title = ui('deadmanPaused');
-        value.setAttribute('aria-description', deadman.title);
-      } else {
-        deadman.removeAttribute('title');
-        value.removeAttribute('aria-description');
-      }
-    }
-    deadman.classList.toggle(
+    const remaining = autoWarheadRemaining(frame);
+    autoWarhead.classList.toggle(
       'urgent',
-      phase === 'countdown' &&
-        frame.deadmanRemaining != null &&
-        frame.deadmanRemaining <= 60,
+      remaining != null && remaining <= 60,
     );
-    setText(value, deadmanStatus(frame));
+    setText(
+      autoWarhead.querySelector('span:last-child')!,
+      remaining == null ? '—' : clock(remaining),
+    );
   }
 }
 setupLanguage(() => {

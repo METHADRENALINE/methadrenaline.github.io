@@ -49,19 +49,19 @@ export function deconStatus({
   }
 }
 
-export function deadmanStatus({ deadman, deadmanRemaining }: Partial<Frame>) {
-  switch (deadman) {
-    case 'paused':
-    case 'countdown':
-      if (deadmanRemaining != null && Number.isFinite(deadmanRemaining))
-        return clock(Math.ceil(deadmanRemaining));
-      break;
-    case 'triggered':
-      return tr('Triggered', 'Спрацювала', 'Сработала');
-    case 'complete':
-      return tr('Complete', 'Завершено', 'Завершено');
-    case 'disabled':
-      return tr('Disabled', 'Вимкнено', 'Отключено');
-  }
-  return tr('Unknown', 'Невідомо', 'Неизвестно');
+export function autoWarheadRemaining({
+  autoWarheadAt,
+  elapsed,
+  warhead,
+  detonatedAt,
+}: Partial<Frame>) {
+  if (
+    autoWarheadAt == null ||
+    autoWarheadAt <= 0 ||
+    elapsed == null ||
+    warhead === 'detonated' ||
+    detonatedAt != null
+  )
+    return null;
+  return Math.max(0, Math.ceil(autoWarheadAt - elapsed));
 }

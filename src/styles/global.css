@@ -175,17 +175,8 @@ h2,
   font-weight: 650;
   color: var(--value, var(--ink));
 }
-#deadman[data-status='paused'] span:last-child::before {
-  content: '';
-  display: inline-block;
-  width: 3px;
-  height: 0.75em;
-  margin-right: 5px;
-  border-inline: 2px solid currentColor;
-  color: var(--muted);
-}
 #decontamination:is(.urgent, [data-status='complete']),
-#deadman:is(.urgent, [data-status='triggered']),
+#auto-warhead.urgent,
 #warhead:is([data-status='active'], [data-status='detonated']) {
   --value: #ff7979;
   color: var(--value);

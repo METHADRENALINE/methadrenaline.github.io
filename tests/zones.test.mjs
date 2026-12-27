@@ -1,50 +1,66 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { clock } from '../src/lib/model.ts';
+import { ui } from '../src/lib/interface.ts';
 import { setLanguage } from '../src/lib/i18n.ts';
 import {
   zoneList,
   zoneAccess,
   toggleZone,
   deconStatus,
-  deadmanStatus,
+  autoWarheadRemaining,
 } from '../src/lib/zones.ts';
 
 const [light, heavy, entrance, surface] = zoneList;
 
-test('Dead Man’s Switch follows the server through pauses and reinforcements', () => {
+test('Auto Warhead counts from round start regardless of decontamination', () => {
   const frame = {
-    elapsed: 1150,
-    warhead: 'active',
-    deadman: 'paused',
-    deadmanRemaining: 1200,
+    autoWarheadAt: 1200,
+    elapsed: 0,
+    decontamination: 'active',
+    warhead: 'idle',
   };
-  assert.equal(deadmanStatus(frame), '20:00');
-  frame.deadman = 'countdown';
-  frame.deadmanRemaining = 59.1;
-  assert.equal(deadmanStatus(frame), '01:00');
-  frame.deadmanRemaining = 210;
-  assert.equal(deadmanStatus(frame), '03:30');
-  frame.deadmanRemaining = -0.5;
-  assert.equal(deadmanStatus(frame), '00:00');
-  assert.equal(deadmanStatus({ deadman: 'triggered' }), 'Triggered');
-  assert.equal(deadmanStatus({ deadman: 'complete' }), 'Complete');
-  assert.equal(deadmanStatus({ deadman: 'disabled' }), 'Disabled');
-  assert.equal(deadmanStatus({ warhead: 'active' }), 'Unknown');
-  assert.equal(deadmanStatus({ deadman: 'countdown' }), 'Unknown');
+  assert.equal(clock(autoWarheadRemaining(frame)), '20:00');
+  frame.elapsed = 70.7;
+  assert.equal(clock(autoWarheadRemaining(frame)), '18:50');
+  frame.decontamination = 'complete';
+  frame.elapsed = 1140;
+  assert.equal(autoWarheadRemaining(frame), 60);
+  frame.elapsed = 1199.9;
+  assert.equal(autoWarheadRemaining(frame), 1);
+  frame.elapsed = 1200;
+  assert.equal(autoWarheadRemaining(frame), 0);
+  frame.elapsed = 1250;
+  assert.equal(autoWarheadRemaining(frame), 0);
 });
 
-test('Dead Man’s Switch keeps the timer when switching languages', (t) => {
+test('A manual start or cancellation keeps the server deadline until detonation', () => {
+  const frame = { autoWarheadAt: 900, elapsed: 150, warhead: 'active' };
+  assert.equal(autoWarheadRemaining(frame), 750);
+  frame.warhead = 'armed';
+  frame.elapsed = 170;
+  assert.equal(autoWarheadRemaining(frame), 730);
+  assert.equal(autoWarheadRemaining({ ...frame, detonatedAt: 170 }), null);
+  frame.warhead = 'detonated';
+  assert.equal(autoWarheadRemaining(frame), null);
+});
+
+test('Missing or disabled timers never show a made up countdown', () => {
+  assert.equal(autoWarheadRemaining({ autoWarheadAt: 1200 }), null);
+  for (const autoWarheadAt of [undefined, null, 0, -1])
+    assert.equal(autoWarheadRemaining({ autoWarheadAt, elapsed: 5 }), null);
+});
+
+test('Switching languages preserves the Auto Warhead countdown', (t) => {
   t.after(() => setLanguage('en'));
-  for (const [locale, label] of [
-    ['uk', 'Спрацювала'],
-    ['ru', 'Сработала'],
-  ]) {
+  const frame = { autoWarheadAt: 1200, elapsed: 1130 };
+  for (const locale of ['en', 'uk', 'ru']) {
     setLanguage(locale);
-    assert.equal(deadmanStatus({ deadman: 'triggered' }), label);
     assert.equal(
-      deadmanStatus({ deadman: 'paused', deadmanRemaining: 70 }),
-      '01:10',
+      ui('autoWarhead'),
+      locale === 'en' ? 'Auto Warhead' : 'Автозапуск',
     );
+    assert.equal(clock(autoWarheadRemaining(frame)), '01:10');
   }
 });
 
