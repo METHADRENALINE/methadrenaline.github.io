@@ -48,3 +48,20 @@ export function deconStatus({
       return tr('Unknown', 'Невідомо', 'Неизвестно');
   }
 }
+
+export function deadmanStatus({ deadman, deadmanRemaining }: Partial<Frame>) {
+  switch (deadman) {
+    case 'paused':
+    case 'countdown':
+      if (deadmanRemaining != null && Number.isFinite(deadmanRemaining))
+        return clock(Math.ceil(deadmanRemaining));
+      break;
+    case 'triggered':
+      return tr('Triggered', 'Спрацювала', 'Сработала');
+    case 'complete':
+      return tr('Complete', 'Завершено', 'Завершено');
+    case 'disabled':
+      return tr('Disabled', 'Вимкнено', 'Отключено');
+  }
+  return tr('Unknown', 'Невідомо', 'Неизвестно');
+}

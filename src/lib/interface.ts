@@ -11,6 +11,12 @@ const labels = {
   license: ['MIT License', 'Ліцензія MIT', 'Лицензия MIT'],
   language: ['Change language', 'Змінити мову', 'Сменить язык'],
   decon: ['Decontamination', 'Деконтамінація', 'Деконтаминация'],
+  deadman: ['Dead Man’s Switch', 'Мертва рука', 'Мёртвая рука'],
+  deadmanPaused: [
+    'Paused while MTF or Chaos have reinforcements left',
+    'Відлік призупинено, поки МОГ або Хаос мають підкріплення',
+    'Отсчёт на паузе, пока у МОГ или Хаоса есть подкрепления',
+  ],
   warhead: ['Warhead', 'Боєголовка', 'Боеголовка'],
   clock: ['Round time', 'Час раунду', 'Время раунда'],
   map: ['Facility map', 'Мапа комплексу', 'Карта комплекса'],
