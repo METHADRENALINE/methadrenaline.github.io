@@ -147,6 +147,8 @@ export type Frame = {
   mode: string;
   perks: boolean;
   warhead: string;
+  deadman: 'paused' | 'countdown' | 'triggered' | 'complete' | 'disabled';
+  deadmanRemaining: number | null;
   decontamination: 'idle' | 'active' | 'complete' | 'disabled' | 'unknown';
   decontaminationRemaining: number | null;
   decontaminatedAt: number | null;

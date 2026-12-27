@@ -6,9 +6,47 @@ import {
   zoneAccess,
   toggleZone,
   deconStatus,
+  deadmanStatus,
 } from '../src/lib/zones.ts';
 
 const [light, heavy, entrance, surface] = zoneList;
+
+test('Dead Man’s Switch follows the server through pauses and reinforcements', () => {
+  const frame = {
+    elapsed: 1150,
+    warhead: 'active',
+    deadman: 'paused',
+    deadmanRemaining: 1200,
+  };
+  assert.equal(deadmanStatus(frame), '20:00');
+  frame.deadman = 'countdown';
+  frame.deadmanRemaining = 59.1;
+  assert.equal(deadmanStatus(frame), '01:00');
+  frame.deadmanRemaining = 210;
+  assert.equal(deadmanStatus(frame), '03:30');
+  frame.deadmanRemaining = -0.5;
+  assert.equal(deadmanStatus(frame), '00:00');
+  assert.equal(deadmanStatus({ deadman: 'triggered' }), 'Triggered');
+  assert.equal(deadmanStatus({ deadman: 'complete' }), 'Complete');
+  assert.equal(deadmanStatus({ deadman: 'disabled' }), 'Disabled');
+  assert.equal(deadmanStatus({ warhead: 'active' }), 'Unknown');
+  assert.equal(deadmanStatus({ deadman: 'countdown' }), 'Unknown');
+});
+
+test('Dead Man’s Switch keeps the timer when switching languages', (t) => {
+  t.after(() => setLanguage('en'));
+  for (const [locale, label] of [
+    ['uk', 'Спрацювала'],
+    ['ru', 'Сработала'],
+  ]) {
+    setLanguage(locale);
+    assert.equal(deadmanStatus({ deadman: 'triggered' }), label);
+    assert.equal(
+      deadmanStatus({ deadman: 'paused', deadmanRemaining: 70 }),
+      '01:10',
+    );
+  }
+});
 
 test('A warning alone never removes a zone', () => {
   const frame = {
