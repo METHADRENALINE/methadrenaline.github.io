@@ -7,7 +7,6 @@ const labels = {
     'Ілюстрації персонажів',
     'Иллюстрации персонажей',
   ],
-  logger: ['NPC Logger', 'Журнал NPC', 'Журнал NPC'],
   license: ['MIT License', 'Ліцензія MIT', 'Лицензия MIT'],
   language: ['Change language', 'Змінити мову', 'Сменить язык'],
   decon: ['Decontamination', 'Деконтамінація', 'Деконтаминация'],
