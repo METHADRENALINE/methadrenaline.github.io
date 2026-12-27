@@ -1,7 +1,7 @@
 ---
 import {
   Biohazard,
-  Hand,
+  Hourglass,
   Timer,
   Map as Plan,
   Users,
@@ -87,9 +87,10 @@ const text = (key: Label) => ui(key, locale);
             <Icon icon={Biohazard} size={16} />
             <span data-text="decon">{text('decon')}</span> <span></span>
           </div>
-          <div id="deadman">
-            <Icon icon={Hand} size={16} />
-            <span data-text="deadman">{text('deadman')}</span> <span></span>
+          <div id="auto-warhead">
+            <Icon icon={Hourglass} size={16} />
+            <span data-text="autoWarhead">{text('autoWarhead')}</span>{' '}
+            <span></span>
           </div>
           <div id="warhead">
             <Icon icon={Radiation} size={16} />
