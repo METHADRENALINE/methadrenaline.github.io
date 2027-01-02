@@ -11,12 +11,19 @@ import {
   type Projection,
 } from '../lib/plan';
 import { draw } from './blueprint';
-import { get, fill, setText } from './icons';
+import { get, setText } from './icons';
+import { paintLayers, type Layers } from './replay-layers';
+export type { WorldItem } from '../lib/replay';
 
 const viewport = get('viewport'),
   scene = get('scene'),
   pins = get('markers'),
   tip = get('readout');
+const name = document.createElement('strong'),
+  role = document.createElement('b'),
+  place = document.createElement('small'),
+  companions = document.createElement('small');
+tip.append(name, role, place, companions);
 let stacks = new Map<number, number[]>();
 const dots = new Map<number, HTMLButtonElement>();
 const points = new Map<number, { x: number; y: number }>();
@@ -39,6 +46,40 @@ let units: Unit[] = [],
 const ring = document.createElement('div');
 ring.className = 'ping';
 let focusedRoom: Room | undefined;
+let replay: Layers | undefined;
+let following: number | undefined;
+
+export function replayMap(options?: Layers) {
+  replay = options;
+  viewport.classList.toggle('replaying', !!options);
+  viewport.classList.toggle('show-devices', !!options?.world?.length);
+  if (!options?.follow) following = undefined;
+  paintLayers(replay, rooms, projections, zoom);
+  if (options?.follow && !following) track();
+}
+
+function track() {
+  if (!replay?.follow || !selected || !width || !height) return;
+  const point = points.get(selected);
+  if (!point) return;
+  if (!following && zoom === 1) {
+    zoom = 2.5;
+    drawPlan();
+    stacks = cluster(units, points, zoom);
+    markers();
+  }
+  following = selected;
+  x = width / 2 - point.x * zoom;
+  y = height / 2 - point.y * zoom;
+  transform();
+}
+
+function freeCamera() {
+  if (!replay?.follow) return;
+  replay = { ...replay, follow: false };
+  following = undefined;
+  window.dispatchEvent(new Event('map:free'));
+}
 
 function transform() {
   x = clamp(x, width * (1 - zoom), 0);
@@ -60,24 +101,29 @@ function showTip() {
   const left = x + p.x * zoom,
     top = y + p.y * zoom;
   const stack = stacks.get(u.id);
-  const others = stack ? stack.filter((id) => id !== u.id).map(number) : [];
+  const others = stack
+    ? stack
+        .filter((id) => id !== u.id)
+        .map((id) => (id > 1000 ? unitName(id) : number(id)))
+    : [];
   tip.hidden = left < 0 || left > width || top < 0 || top > height;
   const margin = Math.min(108, width / 2);
   tip.style.left = clamp(left, margin, width - margin) + 'px';
   tip.style.top = (top < 105 ? top + 20 : top - 16) + 'px';
   tip.classList.toggle('below', top < 105);
-  const together = others.length
-    ? '<small>' +
+  setText(name, unitName(u.id));
+  setText(role, roleName(u.role));
+  role.style.color = u.color;
+  setText(place, roomName(rooms.get(u.room)));
+  companions.hidden = !others.length;
+  if (others.length)
+    setText(
+      companions,
       tr('With', 'Поруч', 'Рядом') +
-      ' ' +
-      others.slice(0, 5).join(', ') +
-      (others.length > 5 ? '…' : '') +
-      '</small>'
-    : '';
-  fill(
-    tip,
-    `<strong>${unitName(u.id)}</strong> <b style="color:${u.color}">${roleName(u.role)}</b><small>${roomName(rooms.get(u.room))}</small>${together}`,
-  );
+        ' ' +
+        others.slice(0, 5).join(', ') +
+        (others.length > 5 ? '…' : ''),
+    );
 }
 export function highlight(id?: number) {
   if (hover === id) return;
@@ -140,10 +186,12 @@ function pinsAt() {
     }
     if (dot.dataset.sector !== r.zone) {
       dot.dataset.sector = r.zone;
-      dot.style.transition = 'none';
-      requestAnimationFrame(() =>
-        requestAnimationFrame(() => dot.style.removeProperty('transition')),
-      );
+      if (!replay) {
+        dot.style.transition = 'none';
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => dot.style.removeProperty('transition')),
+        );
+      }
     }
     dot.style.transform = `translate3d(${point.x}px,${point.y}px,0)`;
     dot.style.setProperty('--angle', u.angle + 'deg');
@@ -159,7 +207,8 @@ function pinsAt() {
     }
   stacks = cluster(units, points, zoom);
   markers();
-  showTip();
+  if (replay?.follow && selected && points.has(selected)) track();
+  else showTip();
 }
 export function plot(list: Unit[], id?: number) {
   units = list;
@@ -181,6 +230,7 @@ function clearFocus() {
 function drawPlan() {
   if (!data) return;
   draw(data, projections, zoom, access);
+  if (replay) paintLayers(replay, rooms, projections, zoom, true);
   if (!focusedRoom) return;
   const p = projections.get(focusedRoom.zone);
   if (!p) return;
@@ -210,6 +260,7 @@ function rebuild() {
   transform();
 }
 export function switchArea(zone: Area) {
+  freeCamera();
   showZones(toggleZone(visible, zone));
 }
 function showZones(next: Zone[], focus?: Room) {
@@ -228,12 +279,13 @@ function showZones(next: Zone[], focus?: Room) {
 function fitMap(focus?: Room) {
   clearFocus();
   focusedRoom = focus;
+  following = undefined;
   x = y = 0;
   zoom = 1;
   rebuild();
 }
 export function updateAccess(frame: Partial<Frame>, reset = false) {
-  const next = zoneAccess(frame, reset ? undefined : access);
+  const next = zoneAccess(frame, reset || replay ? undefined : access);
   if (!reset && zoneList.every((zone) => access[zone] === next[zone])) return;
   access = next;
   for (const btn of buttons) {
@@ -252,12 +304,15 @@ export function facility(
   rooms = index;
   units = [];
   selected = hover = undefined;
+  following = undefined;
+  if (!g) paintLayers(undefined, rooms, projections, zoom);
   pinsAt();
   document.getElementById('plan')!.replaceChildren();
   get('labels').replaceChildren();
   updateAccess(frame, true);
 }
 export function locate(r: Room, unit?: Unit) {
+  if (!unit) freeCamera();
   const multiple = visible.length > 1 && visible.length < zoneList.length;
   const next = multiple
     ? visible.includes(r.zone)
@@ -280,6 +335,7 @@ new ResizeObserver(([entry]) => {
 function magnify(factor: number, cx = width / 2, cy = height / 2) {
   const next = clamp(zoom * factor, 1, 6);
   if (next === zoom || !data) return;
+  if (next === 1) freeCamera();
   x = cx - ((cx - x) * next) / zoom;
   y = cy - ((cy - y) * next) / zoom;
   zoom = next;
@@ -287,7 +343,10 @@ function magnify(factor: number, cx = width / 2, cy = height / 2) {
   pinsAt();
   transform();
 }
-get('center').onclick = () => fitMap();
+get('center').onclick = () => {
+  freeCamera();
+  fitMap();
+};
 get('plus').onclick = () => magnify(1.4);
 get('minus').onclick = () => magnify(1 / 1.4);
 viewport.onwheel = (e) => {
@@ -302,6 +361,7 @@ viewport.onwheel = (e) => {
 };
 viewport.onkeydown = (e) => {
   if (!data) return;
+  if (e.key === '0' || e.key.startsWith('Arrow')) freeCamera();
   switch (e.key) {
     case '+':
     case '=':
@@ -358,6 +418,7 @@ viewport.onpointermove = (e) => {
       (other.clientY + e.clientY) / 2 - b.top,
     );
   } else if (zoom > 1) {
+    freeCamera();
     x += dx;
     y += dy;
     transform();

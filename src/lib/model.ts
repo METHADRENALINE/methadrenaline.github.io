@@ -61,6 +61,7 @@ export type Slot = {
 };
 export type Details = {
   items: Slot[];
+  perks?: string[];
   reserve: Record<string, number>;
   stamina: number | null;
   extraHealth: number;
@@ -71,8 +72,13 @@ export type Details = {
   restrained: boolean;
   captor: number;
   detonation: boolean;
-  computer: { level: number; xp: number; energy: number; max: number } | null;
-  effects: { name: string; level: number; seconds: number }[];
+  computer: {
+    level: number;
+    xp: number;
+    energy: number | null;
+    max: number | null;
+  } | null;
+  effects: { name: string; level: number; seconds: number; at?: number }[];
   ai: {
     intent: string;
     action: string;
@@ -698,7 +704,7 @@ export function matchesUnit(
   if (!query) return true;
   const terms: Term[] = [
     unitName(id),
-    'Бот ' + number(id),
+    id > 1000 ? '' : 'Бот ' + number(id),
     roles[role] ?? roleName(role),
     factions[group(role)],
   ];

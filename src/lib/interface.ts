@@ -1,6 +1,11 @@
 import { language, tr } from './i18n.ts';
 
 const labels = {
+  monitor: ['Monitor', 'Монітор', 'Монитор'],
+  history: ['Replays', 'Повтори', 'Повторы'],
+  replay: ['Replay', 'Повтор', 'Повтор'],
+  recap: ['Round summary', 'Підсумки раунду', 'Итоги раунда'],
+  playback: ['Playback', 'Відтворення', 'Воспроизведение'],
   title: ['Site 02 | Monitor', 'Зона 02 | Монітор', 'Зона 02 | Монитор'],
   artwork: [
     'Personnel artwork',

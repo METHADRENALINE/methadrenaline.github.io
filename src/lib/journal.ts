@@ -11,7 +11,7 @@ import {
 } from './model.ts';
 
 const groups = {
-  Combat: ['hit', 'kill', 'death', 'trigger', 'rage', 'revive'],
+  Combat: ['ability', 'hit', 'kill', 'death', 'trigger', 'rage', 'revive'],
   Movement: [
     'spawn',
     'zone',
@@ -22,7 +22,15 @@ const groups = {
     'pocketEscape',
   ],
   Items: ['pickup', 'modify', 'refine', 'perk'],
-  Facility: ['wave', 'generator', 'decon', 'warhead', 'access', 'chaos'],
+  Facility: [
+    'result',
+    'wave',
+    'generator',
+    'decon',
+    'warhead',
+    'access',
+    'chaos',
+  ],
   Behavior: [
     'spot',
     'pursuit',
@@ -276,6 +284,66 @@ function count(n: number, en: string, uk: Forms, ru: Forms) {
   return n + ' ' + words[form === 'one' ? 0 : form === 'few' ? 1 : 2];
 }
 
+export const abilityNames: Record<string, string> = localized({
+  atlas: ['Hunter’s Atlas', 'Атлас мисливця', 'Атлас охотника'],
+  stalk: ['Stalk', 'Переслідування', 'Преследование'],
+  breakneck: ['Breakneck', 'Прискорення', 'Ускорение'],
+  calls: ['Doctor’s Call', 'Поклик лікаря', 'Зов Доктора'],
+  lockdowns: ['Lockdowns', 'Ізоляції', 'Изоляции'],
+  focus: ['Focus', 'Зосередження', 'Концентрация'],
+  revives: ['Resurrections', 'Воскресіння', 'Воскрешения'],
+  corpses: ['Bodies consumed', 'З’їдені тіла', 'Съеденные тела'],
+  senses: ['Tracking', 'Вистежування', 'Выслеживание'],
+  pings: ['Pings', 'Мітки', 'Метки'],
+  locks: ['Locks', 'Блокування', 'Блокировки'],
+  blackouts: ['Blackouts', 'Вимкнення світла', 'Отключения света'],
+  teslas: ['Tesla gates', 'Ворота Тесла', 'Ворота Тесла'],
+  rages: ['Rages', 'Напади люті', 'Приступы ярости'],
+  charges: ['Charges', 'Ривки', 'Рывки'],
+  captures: ['Captures', 'Захоплення', 'Захваты'],
+  blinks: ['Blinks', 'Телепортації', 'Телепортации'],
+  lunges: ['Lunges', 'Стрибки', 'Прыжки'],
+  clouds: ['Amnestic clouds', 'Хмари амнезіаку', 'Облака амнезиака'],
+  mimicry: ['Mimicry', 'Імітації', 'Имитации'],
+  generators: ['Generators', 'Генератори', 'Генераторы'],
+});
+const abilityActions: Record<string, string> = localized({
+  atlas: [
+    'used Hunter’s Atlas',
+    'використав атлас мисливця',
+    'использовал атлас охотника',
+  ],
+  stalk: ['started stalking', 'почав переслідування', 'начал преследование'],
+  breakneck: [
+    'activated Breakneck',
+    'увімкнув прискорення',
+    'включил ускорение',
+  ],
+  calls: ['called the zombies', 'покликав зомбі', 'позвал зомби'],
+  lockdowns: ['locked down a room', 'ізолював кімнату', 'изолировал комнату'],
+  focus: ['focused', 'зосередився', 'сосредоточился'],
+  corpses: ['consumed a body', 'з’їв тіло', 'съел тело'],
+  senses: ['started tracking', 'почав вистежувати', 'начал выслеживание'],
+  pings: ['placed a ping', 'поставив мітку', 'поставил метку'],
+  locks: ['locked access', 'заблокував прохід', 'заблокировал проход'],
+  blackouts: ['cut the lights', 'вимкнув світло', 'отключил свет'],
+  teslas: [
+    'triggered a Tesla gate',
+    'активував ворота Тесла',
+    'активировал ворота Тесла',
+  ],
+  charges: ['charged', 'зробив ривок', 'совершил рывок'],
+  captures: ['captured', 'схопив', 'схватил'],
+  blinks: ['teleported', 'телепортувався', 'телепортировался'],
+  lunges: ['lunged', 'стрибнув', 'прыгнул'],
+  clouds: [
+    'released an amnestic cloud',
+    'випустив хмару амнезіаку',
+    'выпустил облако амнезиака',
+  ],
+  mimicry: ['imitated a sound', 'зімітував звук', 'имитировал звук'],
+});
+
 export function describe({ type, role, actor, target, data }: Incident) {
   const d = data ?? {};
   const details: string[] = [];
@@ -283,6 +351,23 @@ export function describe({ type, role, actor, target, data }: Incident) {
     ? descriptions[type]
     : tr('Activity', 'Активність', 'Активность');
   switch (type) {
+    case 'result':
+      action =
+        d.team === 'scp'
+          ? tr('SCP victory', 'Перемога SCP', 'Победа SCP')
+          : d.team === 'foundation'
+            ? tr('Foundation victory', 'Перемога Фонду', 'Победа Фонда')
+            : d.team === 'chaos'
+              ? tr(
+                  'Chaos Insurgency victory',
+                  'Перемога Повстанців Хаосу',
+                  'Победа Повстанцев Хаоса',
+                )
+              : tr('Stalemate', 'Нічия', 'Ничья');
+      break;
+    case 'ability':
+      action = abilityActions[d.name ?? ''] ?? action;
+      break;
     case 'hit':
     case 'kill':
     case 'death':

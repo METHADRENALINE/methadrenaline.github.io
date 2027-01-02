@@ -17,6 +17,8 @@ import {
   Languages,
   Check,
   RadioTower,
+  History,
+  Monitor,
 } from 'lucide';
 import Icon from '../components/Icon.astro';
 import latin from '@fontsource-variable/noto-sans/files/noto-sans-latin-wght-normal.woff2?url';
@@ -27,6 +29,7 @@ import { languages, type Language } from '../lib/i18n';
 import { ui, type Label } from '../lib/interface';
 import { categories, categoryLabel } from '../lib/journal';
 import '../styles/global.css';
+import '../styles/history.css';
 
 interface Props {
   locale?: Language;
@@ -36,7 +39,10 @@ const text = (key: Label) => ui(key, locale);
 ---
 
 <!doctype html>
-<html lang={locale}>
+<html
+  lang={locale}
+  data-starting={Astro.props.locale === undefined ? '' : undefined}
+>
   <head>
     <meta charset="utf-8" />
     <meta
@@ -54,21 +60,7 @@ const text = (key: Label) => ui(key, locale);
         crossorigin="anonymous"
       />
     ))}
-    <script is:inline>
-      if (location.pathname === '/') {
-        document.documentElement.dataset.starting = '';
-        document.addEventListener(
-          'DOMContentLoaded',
-          () => delete document.documentElement.dataset.starting,
-          { once: true },
-        );
-      }
-    </script>
-    <link
-      rel="icon"
-      href="https://avatars.githubusercontent.com/u/293894479?s=200&v=4"
-      type="image/jpeg"
-    />
+    <link rel="icon" href="/favicon.jpg" type="image/jpeg" />
     <link
       rel="license"
       href="https://github.com/METHADRENALINE/methadrenaline.github.io/blob/main/public/portraits/LICENSE.md"
@@ -82,6 +74,16 @@ const text = (key: Label) => ui(key, locale);
           METHADRENALINE SCP: SL
           <span translate="no">NPC Logger</span>
         </div>
+        <nav id="navigation">
+          <a href="#monitor" id="monitor-link">
+            <Icon icon={Monitor} size={16} />
+            <span data-text="monitor">{text('monitor')}</span>
+          </a>
+          <a href="#history" id="history-link">
+            <Icon icon={History} size={16} />
+            <span data-text="history">{text('history')}</span>
+          </a>
+        </nav>
         <div id="systems" hidden>
           <div id="decontamination">
             <Icon icon={Biohazard} size={16} />
@@ -150,6 +152,8 @@ const text = (key: Label) => ui(key, locale);
       </div>
     </header>
     <div class="page">
+      <main id="history" hidden></main>
+      <div id="playback" hidden></div>
       <main id="monitor">
         <section id="facility">
           <div class="bar">
@@ -316,6 +320,11 @@ const text = (key: Label) => ui(key, locale);
           <div class="scroll" id="log"></div>
         </section>
       </main>
+      <dialog
+        id="analysis"
+        data-label="recap"
+        aria-label={text('recap')}
+      ></dialog>
       <footer>
         <span>© 2026 Wechirok</span>
         <span aria-hidden="true">·</span>

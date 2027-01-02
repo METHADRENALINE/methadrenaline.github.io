@@ -134,7 +134,7 @@ function overview(panel: DocumentFragment, unit: Unit, data: Details) {
           ),
         );
     }
-  } else
+  } else if (unit.id <= 1000)
     panel.append(
       node(
         'p',
@@ -205,14 +205,18 @@ function overview(panel: DocumentFragment, unit: Unit, data: Details) {
           xp +
           tr(' XP', ' досвіду', ' опыта'),
       ),
-      line(
-        tr('Power', 'Енергія', 'Энергия'),
-        energy + ' / ' + max + tr(' AP', ' од.', ' ед.'),
-      ),
     );
+    if (energy !== null && max !== null)
+      panel.append(
+        line(
+          tr('Power', 'Енергія', 'Энергия'),
+          energy + ' / ' + max + tr(' AP', ' од.', ' ед.'),
+        ),
+      );
   }
-  if (ai?.perks.length)
-    panel.append(group(tr('Perks', 'Перки', 'Перки'), ai.perks.map(perkName)));
+  const perks = ai?.perks ?? data.perks;
+  if (perks?.length)
+    panel.append(group(tr('Perks', 'Перки', 'Перки'), perks.map(perkName)));
   if (data.effects.length)
     panel.append(
       group(
@@ -464,6 +468,7 @@ export function showProfile(
   unit: Unit | undefined,
   layout: Map<number, Room>,
   marks: Geometry['landmarks'],
+  replay?: Details,
 ) {
   const next = unit ? round + '/' + unit.id + '/' + unit.role : '';
   selected = unit;
@@ -483,6 +488,13 @@ export function showProfile(
     body.scrollTop = 0;
     info.replaceChildren();
   }
+  if (replay) {
+    details = replay;
+    if (changedUnit) {
+      tabs[2].hidden = unit!.id > 1000;
+      if (tab === 2 && tabs[2].hidden) tabs[0].click();
+    }
+  } else tabs[2].hidden = false;
   if (changedUnit || changedLanguage) {
     lastPanel = '';
     draw();
@@ -507,6 +519,10 @@ export function showProfile(
       : String(unit.shield),
   );
   setText(kills, String(unit.kills));
+  if (replay) {
+    draw();
+    return;
+  }
   if (!document.hidden && !request && performance.now() >= refreshAt) {
     refreshAt = performance.now() + 700;
     void load(`${api}/round/${encodeURIComponent(round)}/unit/${unit.id}`);

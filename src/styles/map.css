@@ -18,6 +18,7 @@
 }
 #scene,
 #plan,
+#map-layers,
 #labels,
 #markers {
   position: absolute;
@@ -32,6 +33,100 @@
 }
 #plan {
   overflow: visible;
+}
+#viewport.replaying .pin {
+  pointer-events: none;
+  transition: none;
+}
+#viewport.replaying .pin i {
+  pointer-events: auto;
+}
+#viewport.show-devices .network .door {
+  opacity: 0.1;
+}
+#layer-readout,
+#heat-scale {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  max-width: calc(100% - 65px);
+  color: #eee;
+  background: #101010f5;
+  border: 1px solid #555;
+  border-radius: 4px;
+  pointer-events: none;
+  padding: 5px 9px;
+  font-size: 12px;
+  font-weight: 580;
+  font-variant-numeric: tabular-nums;
+}
+#heat-scale {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #101010cf;
+  font-size: 11px;
+}
+#heat-scale i {
+  background: linear-gradient(to right, #301910, #cf3020, #ff9e38, #ffedb2);
+  width: clamp(42px, 5vw, 68px);
+  height: 6px;
+  border-radius: 2px;
+}
+.traffic circle {
+  fill: url(#density);
+  pointer-events: fill;
+}
+.traffic rect {
+  fill: #ff6429;
+  pointer-events: fill;
+}
+.fixture {
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  stroke-width: 1.5;
+  fill: #111;
+  stroke: #f7f7f7;
+  pointer-events: all;
+}
+.fixture.door {
+  fill: none;
+  stroke: #ccc;
+  stroke-width: 1.8;
+}
+.fixture[data-state='open'] {
+  stroke: #8bd1a2;
+}
+.fixture[data-state='locked'] {
+  stroke: #ff8282;
+}
+.fixture[data-state='broken'] {
+  stroke: #999;
+}
+.fixture:is([data-state='moving'], [data-state='active']) {
+  stroke: #ffe5a7;
+  fill: #855300;
+}
+.fixture[data-state='engaged'] {
+  stroke: #cfffdc;
+  fill: #186d37;
+}
+.fixture.light {
+  stroke: #acbbdf;
+  fill: #080808;
+}
+.traffic circle:hover,
+.fixture:hover {
+  stroke: #fff;
+  stroke-width: 1;
+}
+.trail {
+  stroke: white;
+  stroke-width: calc(2.4px * var(--inverse));
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  fill: none;
+  filter: drop-shadow(0 1px 1px #000);
 }
 .network {
   fill: none;
@@ -450,6 +545,9 @@
   }
   .pin i::before {
     display: none;
+  }
+  #viewport.replaying .pin i::before {
+    display: block;
   }
   .pin i {
     --size: 8px;

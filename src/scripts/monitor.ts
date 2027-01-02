@@ -1,3 +1,5 @@
+import { Playback, type Sample } from './playback';
+import { historyPage, translateHistory, stopHistory, stamp } from './history';
 import { api } from './api';
 import './hover';
 import { setupLanguage } from './language';
@@ -13,7 +15,14 @@ import {
   translateMap,
 } from './map';
 import { autoWarheadRemaining, deconStatus } from '../lib/zones';
-import { events, focusLog, resetLog, translateLog } from './events';
+import {
+  replayEvents,
+  eventTime,
+  events,
+  focusLog,
+  resetLog,
+  translateLog,
+} from './events';
 import { personnel } from './personnel';
 import { showProfile } from './profile';
 import { get, fill, setText } from './icons';
@@ -49,14 +58,21 @@ let rooms = new Map<number, Room>(),
   selected: number | undefined,
   faction: number | undefined;
 let hovering: number | undefined;
+let stream: EventSource | undefined;
+let player: Playback | undefined;
+let recording: Sample | undefined;
+let recordingDate = '';
+let historyOpen = false;
 function setStatus(state: Frame['state'], force = false) {
-  if (!force && status.dataset.state === state) return;
-  status.dataset.state = state;
-  setText(status.querySelector('span')!, ui(state));
+  const value = player && state === 'live' ? 'replay' : state;
+  if (!force && status.dataset.state === value) return;
+  status.dataset.state = value;
+  setText(status.querySelector('span')!, ui(value));
   const active = state === 'live' || state === 'ended';
   notice.hidden = active;
   get('facility').classList.toggle('idle', !active);
-  get('clock').parentElement!.hidden = systems.hidden = !active;
+  get('clock').parentElement!.hidden = !active || historyOpen;
+  systems.hidden = !active || historyOpen;
   if (!active) {
     setText(notice.querySelector('strong')!, ui(`${state}Title`));
     setText(
@@ -86,13 +102,26 @@ function filters() {
       .join(''),
   );
 }
-function render() {
+function render(full = true) {
   const q = unitQuery(input.value);
   const shown = units.filter((u) => {
     if (faction !== undefined && group(u.role) !== faction) return false;
     return !q || matchesUnit(q, u, rooms.get(u.room));
   });
-  if (selected && !shown.some((u) => u.id === selected)) selected = undefined;
+  if (
+    selected &&
+    !shown.some((u) => u.id === selected) &&
+    (!player?.following || q || faction !== undefined)
+  ) {
+    selected = undefined;
+    player?.select();
+    if (player) focusLog();
+  }
+  if (!full) {
+    plot(shown, selected);
+    return;
+  }
+  player?.select(selected);
   setText(get('count'), String(shown.length));
   plot(shown, selected);
   personnel(shown, rooms, selected);
@@ -101,14 +130,15 @@ function render() {
     selected ? shown.find((u) => u.id === selected) : undefined,
     rooms,
     landmarks,
+    selected ? recording?.details.get(selected) : undefined,
   );
 }
 type Packet = Pick<Frame, 'state' | 'round'> &
   Partial<Frame & Geometry> & { newEvents?: Incident[] };
 let current: Packet = { state: 'connecting', round: '' };
-function update(frame: Packet) {
+function update(frame: Packet, full = true) {
   current = frame;
-  indicators(frame);
+  if (full) indicators(frame);
   if (round !== frame.round || frame.rooms) {
     if (round !== frame.round) {
       selected = hovering = faction = undefined;
@@ -126,17 +156,20 @@ function update(frame: Packet) {
       rooms,
       frame,
     );
-  } else updateAccess(frame);
+  } else if (full) updateAccess(frame);
   units = frame.units ?? [];
-  filters();
-  render();
+  if (full) filters();
+  render(full);
   if (frame.events) events(frame.events, rooms);
   else if (frame.newEvents) events(frame.newEvents, rooms, true);
 }
 function indicators(frame: Packet, force = false) {
   setStatus(frame.state, force);
   if (frame.units && frame.elapsed !== undefined && frame.warhead) {
-    setText(get('clock'), clock(frame.elapsed));
+    setText(
+      get('clock'),
+      player ? stamp(recordingDate, frame.elapsed) : clock(frame.elapsed),
+    );
     if (alarm.dataset.status !== frame.warhead)
       alarm.dataset.status = frame.warhead;
     setText(
@@ -164,15 +197,93 @@ function indicators(frame: Packet, force = false) {
   }
 }
 setupLanguage(() => {
+  if (historyOpen) {
+    translateHistory();
+    return;
+  }
+  player?.translate();
   indicators(current, true);
   filters();
   translateMap();
   render();
   translateLog();
 });
-const stream = new EventSource(`${api}/stream`);
-stream.onmessage = (e) => update(JSON.parse(e.data));
-stream.onerror = () => update({ state: 'offline', round: '' });
+function navigate() {
+  stream?.close();
+  stream = undefined;
+  stopHistory();
+  player?.destroy();
+  player = undefined;
+  recording = undefined;
+  historyOpen = location.hash === '#history';
+  const id = /^#replay\/([a-f0-9]{24})$/.exec(location.hash)?.[1];
+  const view = historyOpen ? 'history' : id ? 'replay' : 'monitor';
+  document.body.dataset.view = view;
+  document.title = ui('title');
+  if (!get('searchbar').hidden) search(false);
+  get('history').hidden = !historyOpen;
+  get('monitor').hidden = historyOpen;
+  status.hidden = historyOpen;
+  get('monitor-link').setAttribute(
+    'aria-current',
+    view === 'monitor' ? 'page' : 'false',
+  );
+  get('history-link').setAttribute(
+    'aria-current',
+    view !== 'monitor' ? 'page' : 'false',
+  );
+  document.querySelector('.page')!.scrollTop = 0;
+  update({ state: 'connecting', round: '' });
+  if (historyOpen) {
+    void historyPage();
+    return;
+  }
+  if (id) {
+    player = new Playback(
+      id,
+      (data, items, sample, t, first, full) => {
+        recording = sample;
+        recordingDate = data.started;
+        update(
+          {
+            state: 'live',
+            round: data.id,
+            elapsed: t,
+            mode: data.mode,
+            perks: data.perks,
+            ...sample.systems,
+            units: sample.units,
+            ...(first ? data.geometry : {}),
+          },
+          full,
+        );
+        if (first) replayEvents(items, rooms, (time) => player?.jump(time));
+        if (full) eventTime(t);
+      },
+      (id, roomId) => {
+        input.value = '';
+        faction = undefined;
+        selected = undefined;
+        filters();
+        select(id);
+        if (roomId && rooms.has(roomId)) locate(rooms.get(roomId)!);
+        document.querySelector('.page')!.scrollTop = 0;
+      },
+    );
+    void player.open();
+    return;
+  }
+  const source = new EventSource(`${api}/stream`);
+  stream = source;
+  source.onmessage = (e) => {
+    if (stream === source) update(JSON.parse(e.data));
+  };
+  source.onerror = () => {
+    if (stream === source) update({ state: 'offline', round: '' });
+  };
+}
+window.addEventListener('hashchange', navigate);
+navigate();
 function select(id?: number, fromMap = false) {
   selected = id === selected ? undefined : id;
   focusLog(selected);
@@ -215,6 +326,7 @@ get('monitor').onclick = (e) => {
   }
   if (zone) {
     selected = undefined;
+    if (player) focusLog();
     switchArea(zone as Area);
     render();
   }
@@ -227,6 +339,7 @@ get('monitor').onclick = (e) => {
     const room = rooms.get(Number(focusRoom));
     if (room) {
       selected = undefined;
+      if (player) focusLog();
       locate(room);
       render();
     }
@@ -260,9 +373,13 @@ function search(open: boolean) {
 }
 find.onclick = () => search(Boolean(get('searchbar').hidden));
 get('close-search').onclick = () => search(false);
-input.oninput = render;
+input.oninput = () => render();
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') {
+  if (
+    e.key === 'Escape' &&
+    !get<HTMLDialogElement>('analysis').open &&
+    !historyOpen
+  ) {
     if (!get('searchbar').hidden) search(false);
     else select();
   }
