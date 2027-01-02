@@ -14,18 +14,14 @@ import {
   Pause,
   Play,
   Activity,
-  Languages,
-  Check,
   RadioTower,
-  History,
-  Monitor,
 } from 'lucide';
 import Icon from '../components/Icon.astro';
-import latin from '@fontsource-variable/noto-sans/files/noto-sans-latin-wght-normal.woff2?url';
-import cyrillic from '@fontsource-variable/noto-sans/files/noto-sans-cyrillic-wght-normal.woff2?url';
+import Site from '../layouts/Site.astro';
+import Navigation from '../components/Navigation.astro';
 import { zoneName } from '../lib/model';
 import { zoneList } from '../lib/zones';
-import { languages, languagePath, type Language } from '../lib/i18n';
+import type { Language } from '../lib/i18n';
 import { ui, type Label } from '../lib/interface';
 import { categories, categoryLabel } from '../lib/journal';
 import '../styles/global.css';
@@ -38,310 +34,192 @@ const { locale = 'en' } = Astro.props;
 const text = (key: Label) => ui(key, locale);
 ---
 
-<!doctype html>
-<html
-  lang={locale}
-  data-starting={Astro.props.locale === undefined ? '' : undefined}
->
-  <head>
-    <meta charset="utf-8" />
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1, viewport-fit=cover"
-    />
-    <meta name="theme-color" content="#000000" />
-    <title>{text('title')}</title>
-    {[latin, cyrillic].map((href) => (
-      <link
-        rel="preload"
-        as="font"
-        type="font/woff2"
-        {href}
-        crossorigin="anonymous"
-      />
-    ))}
-    <link rel="icon" href="/favicon.jpg" type="image/jpeg" />
-    <link
-      rel="license"
-      href="https://github.com/METHADRENALINE/methadrenaline.github.io/blob/main/public/portraits/LICENSE.md"
-      title={text('artwork')}
-    />
-  </head>
-  <body>
-    <header>
-      <div class="top">
-        <div class="site-nav">
-          <div class="brand">
-            METHADRENALINE SCP: SL
-            <span translate="no">NPC Logger</span>
-          </div>
-          <nav id="navigation">
-            <a href={languagePath(locale)} id="monitor-link">
-              <Icon icon={Monitor} size={16} />
-              <span data-text="monitor">{text('monitor')}</span>
-            </a>
-            <a href={languagePath(locale) + 'replays/'} id="history-link">
-              <Icon icon={History} size={16} />
-              <span data-text="history">{text('history')}</span>
-            </a>
-          </nav>
-        </div>
-        <div id="systems" hidden>
-          <div id="decontamination">
-            <Icon icon={Biohazard} size={16} />
-            <span data-text="decon">{text('decon')}</span> <span></span>
-          </div>
-          <div id="auto-warhead">
-            <Icon icon={Hourglass} size={16} />
-            <span data-text="autoWarhead">{text('autoWarhead')}</span>{' '}
-            <span></span>
-          </div>
-          <div id="warhead">
-            <Icon icon={Radiation} size={16} />
-            <span data-text="warhead">{text('warhead')}</span> <span></span>
-          </div>
-        </div>
-        <div class="meta">
-          <span id="status" role="status">
-            <span>{text('connecting')}</span>
-          </span>
-          <span
-            class="time"
-            hidden
-            data-label="clock"
-            aria-label={text('clock')}
-          >
-            <Icon icon={Timer} size={17} />
-            <time id="clock"></time>
-          </span>
-          <div id="languages">
-            <button
-              type="button"
-              class="tool"
-              id="language"
-              data-label="language"
-              aria-haspopup="menu"
-              aria-expanded="false"
-              aria-controls="language-menu"
-              title={text('language')}
-              aria-label={text('language')}
-            >
-              <Icon icon={Languages} size={20} />
+<Site locale={Astro.props.locale}>
+  <Navigation slot="navigation" {locale} />
+  <div slot="systems" id="systems" hidden>
+    <div id="decontamination">
+      <Icon icon={Biohazard} size={16} />
+      <span data-text="decon">{text('decon')}</span> <span></span>
+    </div>
+    <div id="auto-warhead">
+      <Icon icon={Hourglass} size={16} />
+      <span data-text="autoWarhead">{text('autoWarhead')}</span> <span></span>
+    </div>
+    <div id="warhead">
+      <Icon icon={Radiation} size={16} />
+      <span data-text="warhead">{text('warhead')}</span> <span></span>
+    </div>
+  </div>
+  <Fragment slot="status">
+    <span id="status" role="status">
+      <span>{text('connecting')}</span>
+    </span>
+    <span class="time" hidden data-label="clock" aria-label={text('clock')}>
+      <Icon icon={Timer} size={17} />
+      <time id="clock"></time>
+    </span>
+  </Fragment>
+  <main id="history" hidden></main>
+  <div id="playback" hidden></div>
+  <main id="monitor">
+    <section id="facility">
+      <div class="bar">
+        <h1>
+          <Icon icon={Plan} />
+          <span data-text="map">{text('map')}</span>
+        </h1>
+        <div
+          class="zones"
+          role="group"
+          data-label="zone"
+          aria-label={text('zone')}
+        >
+          <button data-zone="all" aria-pressed="true" data-text="all">
+            {text('all')}
+          </button>
+          {zoneList.map((z) => (
+            <button data-zone={z} aria-pressed="false">
+              {zoneName(z, locale)}
             </button>
-            <div
-              id="language-menu"
-              role="menu"
-              data-label="language"
-              aria-label={text('language')}
-              hidden
-            >
-              {Object.entries(languages).map(([code, name]) => (
-                <button
-                  type="button"
-                  role="menuitemradio"
-                  data-locale={code}
-                  lang={code}
-                  aria-checked={locale === code ? 'true' : 'false'}
-                  tabindex="-1"
-                >
-                  {name}
-                  <Icon icon={Check} size={16} />
-                </button>
-              ))}
-            </div>
-          </div>
+          ))}
         </div>
       </div>
-    </header>
-    <div class="page">
-      <main id="history" hidden></main>
-      <div id="playback" hidden></div>
-      <main id="monitor">
-        <section id="facility">
-          <div class="bar">
-            <h1>
-              <Icon icon={Plan} />
-              <span data-text="map">{text('map')}</span>
-            </h1>
-            <div
-              class="zones"
-              role="group"
-              data-label="zone"
-              aria-label={text('zone')}
-            >
-              <button data-zone="all" aria-pressed="true" data-text="all">
-                {text('all')}
-              </button>
-              {zoneList.map((z) => (
-                <button data-zone={z} aria-pressed="false">
-                  {zoneName(z, locale)}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div
-            id="viewport"
-            data-label="map"
-            aria-label={text('map')}
-            tabindex="0"
-          >
-            <div id="scene">
-              <svg
-                id="plan"
-                xmlns="http://www.w3.org/2000/svg"
-                aria-hidden="true"
-              ></svg>
-              <div id="labels"></div>
-              <div id="markers"></div>
-            </div>
-            <div id="compass" aria-hidden="true">
-              <span data-text="north">{text('north')}</span>
-              <svg width="22" height="26" viewBox="0 0 22 26">
-                <path d="M11 1 2 24l9-5 9 5Z" fill="#ddd" />
-                <path d="M11 1v18l9 5Z" fill="#777" />
-              </svg>
-            </div>
+      <div id="viewport" data-label="map" aria-label={text('map')} tabindex="0">
+        <div id="scene">
+          <svg
+            id="plan"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
+          ></svg>
+          <div id="labels"></div>
+          <div id="markers"></div>
+        </div>
+        <div id="compass" aria-hidden="true">
+          <span data-text="north">{text('north')}</span>
+          <svg width="22" height="26" viewBox="0 0 22 26">
+            <path d="M11 1 2 24l9-5 9 5Z" fill="#ddd" />
+            <path d="M11 1v18l9 5Z" fill="#777" />
+          </svg>
+        </div>
 
-            <div class="zoom">
-              <button
-                class="tool"
-                id="plus"
-                data-label="plus"
-                aria-label={text('plus')}
-                title={text('plus')}
-              >
-                <Icon icon={Plus} />
-              </button>
-              <button
-                class="tool"
-                id="minus"
-                data-label="minus"
-                aria-label={text('minus')}
-                title={text('minus')}
-              >
-                <Icon icon={Minus} />
-              </button>
-              <button
-                class="tool"
-                id="center"
-                data-label="center"
-                aria-label={text('center')}
-                title={text('center')}
-              >
-                <Icon icon={LocateFixed} />
-              </button>
-            </div>
-            <div id="readout" hidden></div>
-            <div id="notice">
-              <Icon icon={RadioTower} size={32} />
-              <strong>{text('connectingTitle')}</strong>
-              <span></span>
-              <noscript>{text('noScript')}</noscript>
-            </div>
-          </div>
-          <div
-            id="legend"
-            data-label="legend"
-            aria-label={text('legend')}
-          ></div>
-        </section>
-        <section id="roster">
-          <div class="bar">
-            <h2>
-              <Icon icon={Users} />
-              <span data-text="roster">{text('roster')}</span>{' '}
-              <span id="count"></span>
-            </h2>
-            <button
-              id="find"
-              class="tool"
-              title={text('find')}
-              data-label="find"
-              aria-label={text('find')}
-              aria-expanded="false"
-            >
-              <Icon icon={Search} size={17} />
-            </button>
-          </div>
-          <div id="searchbar" hidden>
-            <input
-              type="search"
-              placeholder={text('search')}
-              data-label="search"
-              aria-label={text('search')}
-              autocomplete="off"
-            />
-            <button
-              class="tool"
-              id="close-search"
-              data-label="close"
-              aria-label={text('close')}
-            >
-              <Icon icon={X} />
-            </button>
-          </div>
-          <div id="roster-list" class="scroll"></div>
-          <div id="profile" hidden></div>
-        </section>
-        <section id="journal">
-          <div class="bar">
-            <h2>
-              <Icon icon={Activity} />
-              <span data-text="journal">{text('journal')}</span>
-            </h2>
-            <button id="log-unit" hidden>
-              <span></span>
-              <Icon icon={X} size={14} />
-            </button>
-            <div
-              id="categories"
-              role="group"
-              data-label="filters"
-              aria-label={text('filters')}
-            >
-              {categories.map((name) => (
-                <button
-                  data-category={name}
-                  aria-pressed={name === 'All' ? 'true' : 'false'}
-                >
-                  {categoryLabel(name, locale)}
-                </button>
-              ))}
-            </div>
-            <button
-              class="tool"
-              id="pause"
-              aria-label={text('pause')}
-              title={text('pause')}
-              aria-pressed="false"
-            >
-              <Icon icon={Pause} size={16} />
-              <Icon icon={Play} size={16} />
-            </button>
-          </div>
-          <div class="scroll" id="log"></div>
-        </section>
-      </main>
-      <dialog
-        id="analysis"
-        data-label="recap"
-        aria-label={text('recap')}
-      ></dialog>
-      <footer>
-        <span>© 2026 Wechirok</span>
-        <span aria-hidden="true">·</span>
-        <a
-          href="https://github.com/METHADRENALINE/methadrenaline.github.io/blob/main/LICENSE.md"
-          rel="license noopener"
-          target="_blank"
-          data-text="license"
+        <div class="zoom">
+          <button
+            class="tool"
+            id="plus"
+            data-label="plus"
+            aria-label={text('plus')}
+            title={text('plus')}
+          >
+            <Icon icon={Plus} />
+          </button>
+          <button
+            class="tool"
+            id="minus"
+            data-label="minus"
+            aria-label={text('minus')}
+            title={text('minus')}
+          >
+            <Icon icon={Minus} />
+          </button>
+          <button
+            class="tool"
+            id="center"
+            data-label="center"
+            aria-label={text('center')}
+            title={text('center')}
+          >
+            <Icon icon={LocateFixed} />
+          </button>
+        </div>
+        <div id="readout" hidden></div>
+        <div id="notice">
+          <Icon icon={RadioTower} size={32} />
+          <strong>{text('connectingTitle')}</strong>
+          <span></span>
+          <noscript>{text('noScript')}</noscript>
+        </div>
+      </div>
+      <div id="legend" data-label="legend" aria-label={text('legend')}></div>
+    </section>
+    <section id="roster">
+      <div class="bar">
+        <h2>
+          <Icon icon={Users} />
+          <span data-text="roster">{text('roster')}</span>{' '}
+          <span id="count"></span>
+        </h2>
+        <button
+          id="find"
+          class="tool"
+          title={text('find')}
+          data-label="find"
+          aria-label={text('find')}
+          aria-expanded="false"
         >
-          {text('license')}
-        </a>
-      </footer>
-    </div>
-    <script>
-      import '../scripts/monitor';
-    </script>
-  </body>
-</html>
+          <Icon icon={Search} size={17} />
+        </button>
+      </div>
+      <div id="searchbar" hidden>
+        <input
+          type="search"
+          placeholder={text('search')}
+          data-label="search"
+          aria-label={text('search')}
+          autocomplete="off"
+        />
+        <button
+          class="tool"
+          id="close-search"
+          data-label="close"
+          aria-label={text('close')}
+        >
+          <Icon icon={X} />
+        </button>
+      </div>
+      <div id="roster-list" class="scroll"></div>
+      <div id="profile" hidden></div>
+    </section>
+    <section id="journal">
+      <div class="bar">
+        <h2>
+          <Icon icon={Activity} />
+          <span data-text="journal">{text('journal')}</span>
+        </h2>
+        <button id="log-unit" hidden>
+          <span></span>
+          <Icon icon={X} size={14} />
+        </button>
+        <div
+          id="categories"
+          role="group"
+          data-label="filters"
+          aria-label={text('filters')}
+        >
+          {categories.map((name) => (
+            <button
+              data-category={name}
+              aria-pressed={name === 'All' ? 'true' : 'false'}
+            >
+              {categoryLabel(name, locale)}
+            </button>
+          ))}
+        </div>
+        <button
+          class="tool"
+          id="pause"
+          aria-label={text('pause')}
+          title={text('pause')}
+          aria-pressed="false"
+        >
+          <Icon icon={Pause} size={16} />
+          <Icon icon={Play} size={16} />
+        </button>
+      </div>
+      <div class="scroll" id="log"></div>
+    </section>
+  </main>
+  <dialog id="analysis" data-label="recap" aria-label={text('recap')}></dialog>
+  <script>
+    import '../scripts/monitor';
+  </script>
+</Site>

@@ -1,0 +1,171 @@
+---
+import Site from '../layouts/Site.astro';
+import Navigation from '../components/Navigation.astro';
+import { ui } from '../lib/interface';
+import '../styles/global.css';
+---
+
+<Site title={`404 · ${ui('notFound')} | NPC Logger`}>
+  <meta slot="head" name="robots" content="noindex" />
+  <main id="not-found">
+    <svg class="plan" viewBox="0 0 540 208" aria-hidden="true">
+      <defs>
+        <path id="door" d="M0 0h8m16 0h8" stroke="#ddd" stroke-width="2" />
+        <g id="four">
+          <path d="M10 10h32v90h58V10h32v90h28v32h-28v66h-32v-66H26l-16-16Z" />
+          <path
+            d="M10 48h32M10 82h32M64 100v32M100 58h32M100 160h32"
+            class="seams"
+          />
+          <use href="#door" x="10" y="48" />
+          <use href="#door" x="10" y="82" />
+          <use href="#door" transform="translate(64 100) rotate(90)" />
+          <use href="#door" x="100" y="58" />
+          <use href="#door" x="100" y="160" />
+          <path d="M94 100l6-6h32l6 6v32l-6 6h-32l-6-6Z" />
+          <path d="M109 116h14m-7-7v14" />
+        </g>
+      </defs>
+      <g
+        fill="#343434"
+        stroke="#dedede"
+        stroke-width="2"
+        stroke-linejoin="round"
+      >
+        <use href="#four" />
+        <use href="#four" x="370" />
+        <path
+          fill-rule="evenodd"
+          d="M222 10h96l26 26v136l-26 26h-96l-26-26V36Z M238 42h64l10 10v104l-10 10h-64l-10-10V52Z"
+        />
+        <path
+          d="M196 76h32M196 132h32M312 76h32M312 132h32M270 10v32M270 166v32"
+          class="seams"
+        />
+        <use href="#door" x="196" y="76" />
+        <use href="#door" x="196" y="132" />
+        <use href="#door" x="312" y="76" />
+        <use href="#door" x="312" y="132" />
+        <use href="#door" transform="translate(270 10) rotate(90)" />
+        <use href="#door" transform="translate(270 166) rotate(90)" />
+      </g>
+      <g id="chase" stroke="#101010" stroke-width="1.8" stroke-linejoin="round">
+        <defs>
+          <path id="Scp939" d="M0-8 8 0 0 8-8 0Z" />
+          <circle id="ClassD" r="6" />
+          <path id="Scientist" d="M-2.5-7h5v4.5H7v5H2.5V7h-5V2.5H-7v-5h4.5Z" />
+          <path id="NtfPrivate" d="M0-8 8 6H-8Z" />
+          <circle
+            id="ChaosRifleman"
+            fill="none"
+            r="5"
+            stroke="currentColor"
+            stroke-width="3"
+          />
+          <path
+            id="fallen"
+            d="M-3.5-3.5l7 7m0-7-7 7"
+            stroke="#bbb"
+            stroke-width="2"
+          />
+        </defs>
+      </g>
+    </svg>
+    <h1>
+      <span>404</span>
+      <span data-text="notFound">{ui('notFound')}</span>
+    </h1>
+    <Navigation />
+  </main>
+  <script>
+    import '../scripts/hover';
+    import '../scripts/chase';
+    import { setupLanguage } from '../scripts/language';
+    import { ui } from '../lib/interface';
+
+    setupLanguage(
+      () => {
+        document.title = `404 · ${ui('notFound')} | NPC Logger`;
+      },
+      { syncPath: false },
+    );
+  </script>
+</Site>
+
+<style>
+  :global(body) {
+    background-color: #080808;
+    background-image:
+      linear-gradient(#ffffff09 1px, transparent 1px),
+      linear-gradient(90deg, #ffffff09 1px, transparent 1px);
+    background-size: 28px 28px;
+    background-position: center;
+  }
+  :global(#languages) {
+    border: 0;
+    padding: 0;
+  }
+  main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 16px 64px;
+  }
+  .plan {
+    width: min(100%, 56vh, 500px);
+  }
+  .seams {
+    stroke: #777;
+    stroke-width: 1;
+  }
+  h1 {
+    margin: clamp(24px, 4vh, 40px) 0 24px;
+    font-size: clamp(22px, 4vw, 32px);
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    line-height: 1.2;
+    white-space: normal;
+    text-align: center;
+  }
+  h1 span:first-child {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  main :global(nav) {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  main :global(a) {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 9px;
+    min-width: 130px;
+    min-height: 44px;
+    border: 1px solid #474747;
+    border-radius: 5px;
+    background: #171717;
+    color: #eee;
+    font-weight: 650;
+    text-decoration: none;
+    outline-offset: 4px;
+    transition: background-color 0.18s ease;
+  }
+  main :global(a:first-child) {
+    color: black;
+    background: white;
+    border-color: transparent;
+  }
+  @media (hover: hover) {
+    main :global(a:hover) {
+      background: #303030;
+    }
+    main :global(a:first-child:hover) {
+      background: #ddd;
+    }
+  }
+</style>
