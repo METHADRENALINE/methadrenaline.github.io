@@ -118,7 +118,7 @@ function cancelFade() {
 export function setupLanguage(refresh: () => void) {
   const regions = Array.from(
     document.querySelectorAll<HTMLElement>(
-      '.brand span, #systems, #status span, .bar h1, .bar h2, .zones, #legend, #notice, #compass span, #labels, #readout, #roster-list, #profile, #log, #categories, #log-unit, footer',
+      '#navigation, #history, #playback, #map-tools, #analysis, .brand span, #systems, #status span, .bar h1, .bar h2, .zones, #legend, #notice, #compass span, #labels, #readout, #roster-list, #profile, #log, #categories, #log-unit, footer',
     ),
   );
   const apply = () => {

@@ -10,6 +10,18 @@ function translate(dictionary: Translations, value: string) {
 }
 
 const behavior: Translations = {
+  'Taking candy from SCP 330': [
+    'Бере цукерку із SCP 330',
+    'Берёт конфету из SCP 330',
+  ],
+  'Upgrading an item in SCP 914': [
+    'Покращує предмет у SCP 914',
+    'Улучшает предмет в SCP 914',
+  ],
+  'Steals upgraded cards': [
+    'Краде покращені картки',
+    'Крадёт улучшенные карты',
+  ],
   Wait: ['Очікування', 'Ожидание'],
   Explore: ['Розвідка', 'Разведка'],
   Search: ['Пошук', 'Поиск'],

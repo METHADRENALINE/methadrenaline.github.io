@@ -20,6 +20,7 @@ export function tr(
 }
 
 export function unitName(id: number) {
+  if (id > 1000) return tr('Player ', 'Гравець ', 'Игрок ') + id;
   return '[NPC] Unit ' + String(id).padStart(2, '0');
 }
 

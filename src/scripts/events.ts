@@ -19,6 +19,7 @@ import {
   Siren,
   Swords,
   Target,
+  Trophy,
   Unplug,
   UserPlus,
   Users,
@@ -31,6 +32,7 @@ import {
   subjectPrefix,
 } from '../lib/journal';
 import { tr, unitName } from '../lib/i18n.ts';
+import { before } from '../lib/replay';
 import { ui } from '../lib/interface';
 import {
   clock,
@@ -49,6 +51,8 @@ const pause = get<HTMLButtonElement>('pause');
 const focus = get<HTMLButtonElement>('log-unit');
 const categories = get('categories');
 const icons = {
+  result: Trophy,
+  ability: Zap,
   hit: Target,
   kill: Crosshair,
   death: Skull,
@@ -111,6 +115,7 @@ function unit(id: number, role: string, showRole = true) {
 function row(item: Incident, location?: Room) {
   const line = document.createElement('div');
   line.className = 'incident';
+  if (jump) line.dataset.at = String(item.time);
   const icon = label('', 'incident-icon');
   icon.dataset.kind = item.type;
   icon.innerHTML = svg(icons[item.type as keyof typeof icons] ?? Activity, 15);
@@ -133,7 +138,14 @@ function row(item: Incident, location?: Room) {
   }
   if (details.length)
     detail.append(label(details.join(' \u00b7 '), 'incident-detail'));
-  line.append(label(clock(item.time), 'incident-time'), icon, detail);
+  const stamp = jump
+    ? document.createElement('button')
+    : document.createElement('span');
+  stamp.className = 'incident-time';
+  stamp.textContent = clock(item.time);
+  if (jump)
+    stamp.title = tr('Go to event', 'Перейти до події', 'Перейти к событию');
+  line.append(stamp, icon, detail);
   if (location) {
     const place = document.createElement('button');
     const name = roomName(location);
@@ -167,6 +179,68 @@ let rooms = new Map<number, Room>();
 let category = 'All';
 let unitId: number | undefined;
 let rendered = 0;
+let jump: ((time: number) => void) | undefined;
+let at = 0,
+  anchor = -2,
+  start = 0;
+const newer = document.createElement('button');
+newer.className = 'earlier';
+function windowAt(index: number) {
+  start = Math.max(0, Math.min(index - 35, filtered.length - page));
+  rendered = Math.min(start + page, filtered.length);
+  newer.textContent = tr(
+    'Earlier events',
+    'Попередні події',
+    'Предыдущие события',
+  );
+  older.textContent = tr('Later events', 'Наступні події', 'Следующие события');
+  newer.hidden = start === 0;
+  older.hidden = rendered >= filtered.length;
+  log.replaceChildren(newer, rows(filtered.slice(start, rendered)), older);
+  if (!filtered.length)
+    log.append(
+      label(
+        tr('No matching events', 'Таких подій немає', 'Таких событий нет'),
+        'journal-note',
+      ),
+    );
+}
+newer.onclick = () => {
+  setPaused(true);
+  windowAt(start - 55);
+  log.scrollTop = log.scrollHeight - log.clientHeight;
+};
+export function replayEvents(
+  all: Incident[],
+  locations: Map<number, Room>,
+  go: (time: number) => void,
+) {
+  jump = go;
+  at = 0;
+  latest = all;
+  rooms = locations;
+  refresh();
+}
+export function eventTime(time: number, force = false) {
+  at = time;
+  if (!jump || frozen) return;
+  const i = before(filtered, at, (e) => e.time) - 1;
+  if (i === anchor && !force) return;
+  anchor = i;
+  if (force || i < start || i >= rendered) windowAt(Math.max(0, i));
+  log.querySelector('.current')?.classList.remove('current');
+  if (i < 0) {
+    log.scrollTop = 0;
+    return;
+  }
+  const element = log.children[i - start + 1] as HTMLElement | undefined;
+  if (!element) return;
+  element.classList.add('current');
+  const offset =
+    element.getBoundingClientRect().top - log.getBoundingClientRect().top;
+  if (force || offset < 0 || offset + element.offsetHeight > log.clientHeight)
+    log.scrollTop += offset - log.clientHeight * 0.28;
+}
 
 function rows(items: Incident[]) {
   const fragment = document.createDocumentFragment();
@@ -205,6 +279,11 @@ function renderLog() {
 
 function refresh() {
   filtered = (frozen ?? latest).filter(accepts);
+  if (jump) {
+    if (frozen) windowAt(Math.max(anchor, 0));
+    else eventTime(at, true);
+    return;
+  }
   rendered = Math.min(page, filtered.length);
   renderLog();
   log.scrollTop = 0;
@@ -263,6 +342,10 @@ export function translateLog() {
   );
   pauseLabel();
   focusLabel();
+  if (jump) {
+    refresh();
+    return;
+  }
   const top = log.getBoundingClientRect().top;
   const index =
     log.scrollTop > 0
@@ -277,6 +360,13 @@ export function translateLog() {
 }
 
 export function resetLog() {
+  jump = undefined;
+  anchor = -2;
+  older.textContent = tr(
+    'Show earlier events',
+    'Показати попередні події',
+    'Показать предыдущие события',
+  );
   latest = [];
   rooms = new Map();
   setPaused(false);
@@ -284,7 +374,13 @@ export function resetLog() {
   focusLog();
 }
 
-older.onclick = nextPage;
+older.onclick = () => {
+  if (jump) {
+    setPaused(true);
+    windowAt(rendered + 30);
+    log.scrollTop = 0;
+  } else nextPage();
+};
 focus.onclick = () => focusLog();
 categories.onclick = (event) => {
   const name = (event.target as HTMLElement).dataset.category;
@@ -295,7 +391,17 @@ categories.onclick = (event) => {
 };
 log.onclick = (event) => {
   const id = (event.target as HTMLElement).dataset.logUnit;
-  if (id) focusLog(Number(id));
+  if (id) {
+    focusLog(Number(id));
+    return;
+  }
+  const element = event.target as HTMLElement;
+  const time = element.closest<HTMLElement>('[data-at]')?.dataset.at;
+  if (jump && time && !element.closest('[data-focus-room]')) {
+    anchor = -2;
+    setPaused(false);
+    jump(Number(time));
+  }
 };
 pause.onclick = () => {
   setPaused(!frozen);
