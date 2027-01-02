@@ -9,7 +9,6 @@ import {
   Users,
   Play,
   ChevronRight,
-  CalendarClock,
   RefreshCw,
 } from 'lucide';
 import { language, tr, unitName } from '../lib/i18n';
@@ -39,7 +38,6 @@ export const names = localized({
   oldest: ['Oldest first', 'Спочатку старі', 'Сначала старые'],
   long: ['Longest first', 'Спочатку довгі', 'Сначала длинные'],
   bloody: ['Most kills', 'Найбільше вбивств', 'Больше убийств'],
-  week: ['Last 7 days', 'Останні 7 днів', 'Последние 7 дней'],
   loading: ['Loading rounds…', 'Завантаження раундів…', 'Загрузка раундов…'],
   all: ['All', 'Усі', 'Все'],
   reset: ['Reset filters', 'Скинути фільтри', 'Сбросить фильтры'],
@@ -68,14 +66,14 @@ export const escapeText = (s: string) =>
     .replaceAll('<', '&lt;')
     .replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;');
+const fullDate = { day: 'numeric', month: 'long', year: 'numeric' } as const;
 let dates: Intl.DateTimeFormat, hours: Intl.DateTimeFormat;
 let locale = '';
 export function stamp(when: string, elapsed = 0) {
   if (locale !== language) {
     locale = language;
     dates = new Intl.DateTimeFormat(language, {
-      day: 'numeric',
-      month: 'short',
+      ...fullDate,
       hour: '2-digit',
       minute: '2-digit',
       hourCycle: 'h23',
@@ -176,24 +174,20 @@ function results() {
 export function translateHistory() {
   const heading = ui('history');
   document.title = heading + ' | NPC Logger';
-  const title = `<div class="archive-heading"><h1>${heading}<small id="round-count"></small></h1><span>${svg(CalendarClock, 16)}${names.week}</span></div>`;
+  const title = `<h1 class="archive-heading">${heading}<small id="round-count"></small></h1>`;
   if (!cards) {
     box.innerHTML =
       title +
       `<p class="archive-note" role="status">${failed ? names.unavailable : names.loading}${failed ? `<button id="retry-history">${svg(RefreshCw)}${names.retry}</button>` : ''}</p>`;
     return;
   }
-  const dayFormat = new Intl.DateTimeFormat(language, {
-    month: 'long',
-    day: 'numeric',
-  });
-  const days = Object.fromEntries(
-    [...cards]
-      .sort((a, b) => b.started.localeCompare(a.started))
-      .map((c) => [
-        localDate(c.started),
-        dayFormat.format(new Date(c.started)),
-      ]),
+  const dayFormat = new Intl.DateTimeFormat(language, fullDate);
+  const days: Record<string, string> = {};
+  for (const { started } of cards) {
+    days[localDate(started)] ??= dayFormat.format(new Date(started));
+  }
+  const newestFirst = Object.entries(days).sort(([a], [b]) =>
+    b.localeCompare(a),
   );
   if (filters.day && !days[filters.day]) filters.day = '';
   if (filters.winner && !cards.some((c) => c.winner === filters.winner))
@@ -210,7 +204,7 @@ export function translateHistory() {
     `<div class="archive-filters">
  <div class="teams">${['', ...Object.keys(teams).filter((k) => cards!.some((c) => c.winner === k))].map((k) => `<button data-team="${k}" aria-pressed="${filters.winner === k}">${k ? winnerName(k as Card['winner']) : names.all}</button>`).join('')}</div>
  <div class="pickers"><button id="reset-history" title="${names.reset}" aria-label="${names.reset}" class="tool">${svg(FilterX, 17)}</button>
- ${select('day', names.date, { '': tr('All dates', 'Усі дати', 'Все даты'), ...days })}
+ ${select('day', names.date, { '': tr('All dates', 'Усі дати', 'Все даты'), ...Object.fromEntries(newestFirst) })}
  ${select('length', names.duration, { '': names.duration, short: `< 15 ${minute}`, medium: `15 – 20 ${minute}`, long: `20+ ${minute}` })}
  ${select('order', tr('Sort', 'Сортування', 'Сортировка'), { new: names.newest, old: names.oldest, duration: names.long, kills: names.bloody })}</div></div>
  <div id="cards"></div>

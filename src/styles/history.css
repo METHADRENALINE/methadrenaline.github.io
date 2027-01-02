@@ -1,7 +1,5 @@
 #navigation,
 #navigation a,
-.archive-heading,
-.archive-heading span,
 .teams,
 .pickers,
 .archive-filters,
@@ -56,13 +54,12 @@ body[data-view='history'] {
   padding: clamp(22px, 3vw, 48px) clamp(18px, 3.8vw, 60px);
   margin-inline: auto;
 }
-.archive-heading,
 .archive-filters {
   justify-content: space-between;
   gap: 14px;
   flex-wrap: wrap;
 }
-.archive-heading h1 {
+.archive-heading {
   font-size: clamp(24px, 2.4vw, 34px);
   line-height: 1.15;
   letter-spacing: -0.04em;
@@ -81,11 +78,6 @@ body[data-view='history'] {
 }
 .archive-heading small:empty {
   display: none;
-}
-.archive-heading span {
-  font-size: 13px;
-  color: #b8b8b8;
-  gap: 9px;
 }
 .archive-filters {
   padding: 26px 0 20px;
@@ -238,6 +230,10 @@ body[data-view='history'] {
   letter-spacing: -0.035em;
   text-shadow: 0 1px 9px #0009;
   text-wrap: balance;
+}
+.round-banner time {
+  text-wrap: balance;
+  text-shadow: 0 1px 4px #000;
 }
 .round-banner time,
 .round-banner span {
@@ -838,13 +834,9 @@ body[data-view='replay'] #facility {
   #cards {
     grid-template-columns: 1fr;
   }
-  .archive-heading h1 {
+  .archive-heading {
     font-size: 22px;
     gap: 8px;
-  }
-  .archive-heading span {
-    font-size: 11px;
-    gap: 5px;
   }
   .archive-heading small {
     font-size: 11px;
@@ -867,7 +859,7 @@ body[data-view='replay'] #facility {
   }
   .pickers {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr) max-content;
     width: 100%;
   }
   .pickers [data-filter='order'] {
@@ -934,7 +926,7 @@ body[data-view='replay'] #facility {
   #history {
     padding: 16px 10px;
   }
-  .archive-heading h1 {
+  .archive-heading {
     font-size: 20px;
   }
   #playback time {
