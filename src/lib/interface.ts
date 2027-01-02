@@ -7,6 +7,7 @@ const labels = {
   recap: ['Round summary', 'Підсумки раунду', 'Итоги раунда'],
   playback: ['Playback', 'Відтворення', 'Воспроизведение'],
   title: ['Site 02 | Monitor', 'Зона 02 | Монітор', 'Зона 02 | Монитор'],
+  notFound: ['Page not found', 'Сторінку не знайдено', 'Страница не найдена'],
   artwork: [
     'Personnel artwork',
     'Ілюстрації персонажів',

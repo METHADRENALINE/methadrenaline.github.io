@@ -1,0 +1,22 @@
+---
+import { History, Monitor } from 'lucide';
+import Icon from './Icon.astro';
+import { languagePath, type Language } from '../lib/i18n';
+import { ui } from '../lib/interface';
+
+interface Props {
+  locale?: Language;
+}
+const { locale = 'en' } = Astro.props;
+---
+
+<nav id="navigation">
+  <a href={languagePath(locale)} id="monitor-link">
+    <Icon icon={Monitor} size={16} />
+    <span data-text="monitor">{ui('monitor', locale)}</span>
+  </a>
+  <a href={languagePath(locale) + 'replays/'} id="history-link">
+    <Icon icon={History} size={16} />
+    <span data-text="history">{ui('history', locale)}</span>
+  </a>
+</nav>

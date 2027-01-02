@@ -116,10 +116,10 @@ function cancelFade() {
   fading = [];
 }
 
-export function setupLanguage(refresh: () => void) {
+export function setupLanguage(refresh: () => void, { syncPath = true } = {}) {
   const regions = Array.from(
     document.querySelectorAll<HTMLElement>(
-      '#navigation, #history, #playback, #map-tools, #analysis, .brand span, #systems, #status span, .bar h1, .bar h2, .zones, #legend, #notice, #compass span, #labels, #readout, #roster-list, #profile, #log, #categories, #log-unit, footer',
+      '#navigation, #not-found h1, #history, #playback, #map-tools, #analysis, .brand span, #systems, #status span, .bar h1, .bar h2, .zones, #legend, #notice, #compass span, #labels, #readout, #roster-list, #profile, #log, #categories, #log-unit, footer',
     ),
   );
   const apply = () => {
@@ -133,9 +133,11 @@ export function setupLanguage(refresh: () => void) {
       choice,
       navigator.languages?.length ? navigator.languages : [navigator.language],
     );
-    const path = pagePath(new URL(location.href), next);
-    if (location.href !== location.origin + path)
-      history.replaceState(history.state, '', path);
+    if (syncPath) {
+      const path = pagePath(new URL(location.href), next);
+      if (location.href !== location.origin + path)
+        history.replaceState(history.state, '', path);
+    }
     if (requested === next) return;
     requested = next;
     get<HTMLAnchorElement>('monitor-link').href = languagePath(next);
