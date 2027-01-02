@@ -25,7 +25,7 @@ import latin from '@fontsource-variable/noto-sans/files/noto-sans-latin-wght-nor
 import cyrillic from '@fontsource-variable/noto-sans/files/noto-sans-cyrillic-wght-normal.woff2?url';
 import { zoneName } from '../lib/model';
 import { zoneList } from '../lib/zones';
-import { languages, type Language } from '../lib/i18n';
+import { languages, languagePath, type Language } from '../lib/i18n';
 import { ui, type Label } from '../lib/interface';
 import { categories, categoryLabel } from '../lib/journal';
 import '../styles/global.css';
@@ -76,11 +76,11 @@ const text = (key: Label) => ui(key, locale);
             <span translate="no">NPC Logger</span>
           </div>
           <nav id="navigation">
-            <a href="#monitor" id="monitor-link">
+            <a href={languagePath(locale)} id="monitor-link">
               <Icon icon={Monitor} size={16} />
               <span data-text="monitor">{text('monitor')}</span>
             </a>
-            <a href="#history" id="history-link">
+            <a href={languagePath(locale) + 'replays/'} id="history-link">
               <Icon icon={History} size={16} />
               <span data-text="history">{text('history')}</span>
             </a>

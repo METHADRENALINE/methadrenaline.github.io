@@ -8,6 +8,7 @@ import {
   type Language,
 } from '../lib/i18n';
 import { ui, type Label } from '../lib/interface';
+import { pagePath } from '../lib/routes';
 import { zones, type Zone } from '../lib/model';
 import { get, setText } from './icons';
 
@@ -132,15 +133,14 @@ export function setupLanguage(refresh: () => void) {
       choice,
       navigator.languages?.length ? navigator.languages : [navigator.language],
     );
-    const path = languagePath(next);
-    if (location.pathname !== path)
-      history.replaceState(
-        history.state,
-        '',
-        path + location.search + location.hash,
-      );
+    const path = pagePath(new URL(location.href), next);
+    if (location.href !== location.origin + path)
+      history.replaceState(history.state, '', path);
     if (requested === next) return;
     requested = next;
+    get<HTMLAnchorElement>('monitor-link').href = languagePath(next);
+    get<HTMLAnchorElement>('history-link').href =
+      languagePath(next) + 'replays/';
     for (const button of items)
       button.setAttribute(
         'aria-checked',

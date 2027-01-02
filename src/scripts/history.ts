@@ -137,7 +137,7 @@ function card(c: Card) {
     value: string | number,
   ) =>
     `<span title="${label}">${svg(icon, 15)}<span>${label}</span><b>${value}</b></span>`;
-  return `<a class="round-card" href="#replay/${c.id}" data-team="${c.winner}" aria-label="${names.open} · ${name} · ${period}">
+  return `<a class="round-card" href="?round=${encodeURIComponent(c.id)}" data-team="${c.winner}" aria-label="${names.open} · ${name} · ${period}">
  <div class="round-banner">
  <img class="champion" src="/portraits/${art}.webp" width="121" height="121" alt="">
  <time>${svg(CalendarDays, 14)} ${period}</time>
