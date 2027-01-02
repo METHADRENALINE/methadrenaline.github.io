@@ -31,7 +31,8 @@ export function languagePath(locale: Language) {
 export function routeLanguage(path: string) {
   return (Object.keys(languages) as Language[]).find(
     (locale) =>
-      languagePath(locale) === path || languagePath(locale) === path + '/',
+      path.startsWith(languagePath(locale)) ||
+      languagePath(locale) === path + '/',
   );
 }
 

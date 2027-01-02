@@ -3,6 +3,7 @@ import { historyPage, translateHistory, stopHistory, stamp } from './history';
 import { api } from './api';
 import './hover';
 import { setupLanguage } from './language';
+import { route } from '../lib/routes';
 import { ui } from '../lib/interface';
 import {
   facility,
@@ -215,9 +216,8 @@ function navigate() {
   player?.destroy();
   player = undefined;
   recording = undefined;
-  historyOpen = location.hash === '#history';
-  const id = /^#replay\/([a-f0-9]{24})$/.exec(location.hash)?.[1];
-  const view = historyOpen ? 'history' : id ? 'replay' : 'monitor';
+  const { view, id } = route(new URL(location.href));
+  historyOpen = view === 'history';
   document.body.dataset.view = view;
   document.title = ui('title');
   if (!get('searchbar').hidden) search(false);
@@ -282,7 +282,26 @@ function navigate() {
     if (stream === source) update({ state: 'offline', round: '' });
   };
 }
-window.addEventListener('hashchange', navigate);
+document.addEventListener('click', (event) => {
+  if (
+    event.defaultPrevented ||
+    event.button !== 0 ||
+    event.ctrlKey ||
+    event.metaKey ||
+    event.shiftKey ||
+    event.altKey
+  )
+    return;
+  const link = (event.target as Element).closest<HTMLAnchorElement>(
+    '#navigation a, #history a.round-card, #playback a',
+  );
+  if (!link || link.target || link.origin !== location.origin) return;
+  event.preventDefault();
+  if (link.href === location.href) return;
+  history.pushState(null, '', link.href);
+  navigate();
+});
+window.addEventListener('popstate', navigate);
 navigate();
 function select(id?: number, fromMap = false) {
   selected = id === selected ? undefined : id;

@@ -188,7 +188,7 @@ export class Playback {
     this.pause();
     this.data = undefined;
     tools.hidden = true;
-    bar.innerHTML = `<a href="#history">${svg(ArrowLeft)} ${ui('history')}</a><span>${labels.unavailable}</span>${button('reload', names.retry, RefreshCw, true)}`;
+    bar.innerHTML = `<a href="./">${svg(ArrowLeft)} ${ui('history')}</a><span>${labels.unavailable}</span>${button('reload', names.retry, RefreshCw, true)}`;
     get('reload').onclick = () => location.reload();
   }
   private fetch(i: number) {
@@ -236,7 +236,7 @@ export class Playback {
       )
       .join('');
     bar.innerHTML = `<div class="transport">
- <a href="#history" class="tool" title="${ui('history')}" aria-label="${ui('history')}">${svg(ArrowLeft, 18)}</a>
+ <a href="./" class="tool" title="${ui('history')}" aria-label="${ui('history')}">${svg(ArrowLeft, 18)}</a>
  ${button('back-ten', labels.back, ChevronFirst)}${button('run', labels.play, Play)}${button('next-ten', labels.forward, ChevronLast)}
  <time><b id="elapsed"></b> / ${clock(data.duration)}</time>
  <select id="speed" aria-label="${labels.speed}">${[0.25, 0.5, 1, 2, 4, 8].map((n) => `<option value="${n}" ${n === this.speed ? 'selected' : ''}>${n.toLocaleString(language)}×</option>`).join('')}</select>

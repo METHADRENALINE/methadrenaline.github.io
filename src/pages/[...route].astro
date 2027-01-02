@@ -1,0 +1,18 @@
+---
+import Monitor from './index.astro';
+import { languages, languagePath, type Language } from '../lib/i18n';
+
+export function getStaticPaths() {
+  return (Object.keys(languages) as Language[]).flatMap((locale) => {
+    const root = languagePath(locale).slice(1, -1);
+    return [root, root + '/replays'].map((route) => ({
+      params: { route },
+      props: { locale },
+    }));
+  });
+}
+
+const { locale } = Astro.props;
+---
+
+<Monitor locale={locale} />
