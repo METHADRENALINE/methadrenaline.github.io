@@ -109,6 +109,7 @@ header {
   margin-inline: auto;
 }
 .top,
+.site-nav,
 .meta,
 #status,
 .time,
@@ -123,6 +124,13 @@ h2,
   height: 68px;
   padding: 0 calc(var(--space) * 1.3);
   gap: clamp(16px, 2vw, 36px);
+}
+.site-nav,
+.meta {
+  flex: 1;
+}
+.site-nav {
+  gap: inherit;
 }
 .brand {
   flex: none;
@@ -153,7 +161,7 @@ h2,
   transform: var(--motion-plane) scale(1.07);
 }
 .meta {
-  margin-left: auto;
+  justify-content: flex-end;
   gap: 18px;
   white-space: nowrap;
 }
@@ -165,7 +173,6 @@ h2,
 }
 #systems {
   gap: clamp(14px, 2vw, 36px);
-  margin-left: auto;
   color: var(--muted);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
@@ -595,7 +602,14 @@ h2 svg {
     padding-block: 6px;
   }
 }
-@media (max-width: 1160px) {
+@media (max-width: 1320px) {
+  .site-nav {
+    display: contents;
+  }
+  .meta {
+    flex: none;
+    margin-left: auto;
+  }
   .top {
     flex-wrap: wrap;
     height: auto;

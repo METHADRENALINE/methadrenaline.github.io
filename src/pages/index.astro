@@ -70,20 +70,22 @@ const text = (key: Label) => ui(key, locale);
   <body>
     <header>
       <div class="top">
-        <div class="brand">
-          METHADRENALINE SCP: SL
-          <span translate="no">NPC Logger</span>
+        <div class="site-nav">
+          <div class="brand">
+            METHADRENALINE SCP: SL
+            <span translate="no">NPC Logger</span>
+          </div>
+          <nav id="navigation">
+            <a href="#monitor" id="monitor-link">
+              <Icon icon={Monitor} size={16} />
+              <span data-text="monitor">{text('monitor')}</span>
+            </a>
+            <a href="#history" id="history-link">
+              <Icon icon={History} size={16} />
+              <span data-text="history">{text('history')}</span>
+            </a>
+          </nav>
         </div>
-        <nav id="navigation">
-          <a href="#monitor" id="monitor-link">
-            <Icon icon={Monitor} size={16} />
-            <span data-text="monitor">{text('monitor')}</span>
-          </a>
-          <a href="#history" id="history-link">
-            <Icon icon={History} size={16} />
-            <span data-text="history">{text('history')}</span>
-          </a>
-        </nav>
         <div id="systems" hidden>
           <div id="decontamination">
             <Icon icon={Biohazard} size={16} />
